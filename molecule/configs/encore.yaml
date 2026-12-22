@@ -1,0 +1,137 @@
+model:
+  arch: drugchat
+  model_type: pretrain_vicuna
+  llama_model: lmsys/vicuna-7b-v1.5
+  gnn_ckpt: ../data/molecule/gin_contextpred.pth
+  freeze_gnn: false
+  freeze_image_mol: true
+  freeze_llm: true
+  max_txt_len: 160
+  low_resource: false
+  end_sym: '###'
+  prompt_path: prompts/alignment.txt
+  prompt_template: '###Human: {} ###Assistant: '
+  ckpt: ''
+  encoder_names:
+  - gnn
+  prompt_tuning: 0
+  feat_dims:
+    graph_feat: 300
+  use_mlp: true
+  lora_rank: 32
+  use_graph_agg: false
+  encore_enable: true
+  num_queries: 8
+  encore_dropout: 0.1
+  encore_embed_fusion: true
+  encore_use_self_attn: true
+  compressor_query_inject_type: low_rank
+  compressor_embed_use_ffn: true
+  compressor_embed_ffn_ratio: 4.0
+  compressor_gate_init: -4.0
+  compressor_gate_channelwise: true
+  compressor_low_rank: 64
+  recovery_route_layers: '16'
+  recovery_gate_init: 1e-3
+  recovery_num_heads: 8
+  recovery_attn_dropout: 0.0
+  recovery_gate_mode: per_channel
+  encore_gate_tau: 0.18
+  encore_gate_slope: 8.0
+  encore_gamma_max: 0.1
+  encore_gate_gamma_min: 0.0
+  encore_gate_use_zscore: false
+  encore_gate_sigma_default: 1e-3
+  encore_gate_sigma_floor: 1e-4
+  encore_gate_entropy_ema: false
+  encore_gate_entropy_ema_decay: 0.9
+  encore_gate_warmup_steps: 1200
+  encore_norm_cap_eps: 0.1
+  encore_delta_orth: false
+datasets:
+  chembl:
+    label: chembl
+    type: default
+    vis_processor:
+      train:
+        name: blip2_image_train
+        image_size: 224
+    text_processor:
+      train:
+        name: blip_caption
+    data_type:
+    - graph
+    build_info:
+      storage: ../data/molecule/protocol/chembl/__split__train
+      storage_valid: ../data/molecule/protocol/chembl/__split__valid
+      storage_test: ../data/molecule/protocol/chembl/__split__test
+    sample_ratio: 1
+  drugbank:
+    label: drugbank
+    type: default
+    vis_processor:
+      train:
+        name: blip2_image_train
+        image_size: 224
+    text_processor:
+      train:
+        name: blip_caption
+    data_type:
+    - graph
+    build_info:
+      storage: ../data/molecule/protocol/drugbank/__split__train
+      storage_valid: ../data/molecule/protocol/drugbank/__split__valid
+      storage_test: ../data/molecule/protocol/drugbank/__split__test
+    sample_ratio: 1
+  pubchem:
+    label: pubchem
+    type: default
+    vis_processor:
+      train:
+        name: blip2_image_train
+        image_size: 224
+    text_processor:
+      train:
+        name: blip_caption
+    data_type:
+    - graph
+    build_info:
+      storage: ../data/molecule/protocol/pubchem/__split__train
+      storage_valid: null
+      storage_test: null
+    sample_ratio: 1
+run:
+  task: image_text_pretrain
+  lr_sched: linear_warmup_cosine_lr
+  init_lr: 2.0e-05
+  min_lr: 1.0e-06
+  warmup_lr: 1.0e-06
+  weight_decay: 0.01
+  beta2: 0.999
+  max_epoch: 10
+  iters_per_epoch: 11422
+  log_freq: 20
+  batch_size_train: 8
+  batch_size_eval: 8
+  accum_grad_iters: 2
+  num_workers: 2
+  warmup_epochs: 1
+  warmup_steps: 0
+  seed: 42
+  output_dir: ../runs/molecule/encore
+  amp: true
+  resume_ckpt_path: null
+  evaluate: false
+  generation: false
+  generate_prob: null
+  train_splits:
+  - train
+  valid_splits:
+  - valid
+  test_splits:
+  - test
+  device: cuda
+  world_size: 2
+  dist_url: env://
+  distributed: true
+  wandb: false

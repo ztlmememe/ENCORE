@@ -1,0 +1,109 @@
+model:
+  arch: drugchat
+  model_type: pretrain_vicuna
+  llama_model: lmsys/vicuna-7b-v1.5
+  gnn_ckpt: ../data/molecule/gin_contextpred.pth
+  freeze_gnn: false
+  freeze_image_mol: true
+  freeze_llm: true
+  max_txt_len: 160
+  low_resource: false
+  end_sym: '###'
+  prompt_path: prompts/alignment.txt
+  prompt_template: '###Human: {} ###Assistant: '
+  ckpt: ''
+  encoder_names:
+  - gnn
+  prompt_tuning: 0
+  feat_dims:
+    graph_feat: 300
+  use_mlp: true
+  lora_rank: 32
+  use_graph_agg: false
+datasets:
+  chembl:
+    label: chembl
+    type: default
+    vis_processor:
+      train:
+        name: blip2_image_train
+        image_size: 224
+    text_processor:
+      train:
+        name: blip_caption
+    data_type:
+    - graph
+    build_info:
+      storage: ../data/molecule/protocol/chembl/__split__train
+      storage_valid: ../data/molecule/protocol/chembl/__split__valid
+      storage_test: ../data/molecule/protocol/chembl/__split__test
+    sample_ratio: 1
+  drugbank:
+    label: drugbank
+    type: default
+    vis_processor:
+      train:
+        name: blip2_image_train
+        image_size: 224
+    text_processor:
+      train:
+        name: blip_caption
+    data_type:
+    - graph
+    build_info:
+      storage: ../data/molecule/protocol/drugbank/__split__train
+      storage_valid: ../data/molecule/protocol/drugbank/__split__valid
+      storage_test: ../data/molecule/protocol/drugbank/__split__test
+    sample_ratio: 1
+  pubchem:
+    label: pubchem
+    type: default
+    vis_processor:
+      train:
+        name: blip2_image_train
+        image_size: 224
+    text_processor:
+      train:
+        name: blip_caption
+    data_type:
+    - graph
+    build_info:
+      storage: ../data/molecule/protocol/pubchem/__split__train
+      storage_valid: null
+      storage_test: null
+    sample_ratio: 1
+run:
+  task: image_text_pretrain
+  lr_sched: linear_warmup_cosine_lr
+  init_lr: 2.0e-05
+  min_lr: 1.0e-06
+  warmup_lr: 1.0e-06
+  weight_decay: 0.01
+  beta2: 0.999
+  max_epoch: 10
+  iters_per_epoch: 11422
+  log_freq: 20
+  batch_size_train: 8
+  batch_size_eval: 8
+  accum_grad_iters: 2
+  num_workers: 2
+  warmup_epochs: 1
+  warmup_steps: 0
+  seed: 42
+  output_dir: ../runs/molecule/mlp
+  amp: true
+  resume_ckpt_path: null
+  evaluate: false
+  generation: false
+  generate_prob: null
+  train_splits:
+  - train
+  valid_splits:
+  - valid
+  test_splits:
+  - test
+  device: cuda
+  world_size: 2
+  dist_url: env://
+  distributed: true
+  wandb: false

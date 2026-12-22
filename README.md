@@ -1,1 +1,81 @@
 # ENCORE
+
+**Compress at Input, Recover at Depth: Improving the Performance–Efficiency Trade-off for MLLMs** · ICLR 2027
+
+ENCORE compresses modality tokens before the language model and recovers information during prefill. This repository covers Tables 1–3. It includes training and evaluation for ENCORE, MLP and Q-Former, plus loaders for the [five ENCORE checkpoints](https://huggingface.co/tianle233/ENCORE).
+
+## Run an evaluation
+
+Use a separate Python environment per modality. Run commands from the repository root on Linux with CUDA. The example below uses Python 3.10. Install PyTorch for your CUDA version first if the default wheels do not match your system.
+
+```bash
+python -m venv .venv-vision
+source .venv-vision/bin/activate
+python -m pip install -U pip wheel packaging ninja
+python -m pip install -r vision/requirements.txt
+python -m pip install flash-attn==2.5.7 --no-build-isolation
+python prepare.py weights qwen
+# Prepare the vision evaluation assets described below.
+python run.py vision eval encore --backbone qwen
+```
+
+| Environment | Python | Install with pip | Additional setup |
+|---|---|---|---|
+| Vision | 3.10 | `-r vision/requirements.txt` | FlashAttention 2.5.7 for training |
+| Protein | 3.10 | `-r protein/requirements.txt` | Install `flash-attn==2.8.3 --no-build-isolation` after PyTorch for training |
+| Molecule | 3.9 | `-r molecule/requirements.txt` | Run `python -m nltk.downloader punkt punkt_tab wordnet omw-1.4` |
+
+FlashAttention builds need a matching CUDA toolkit. The loaders use the local Hugging Face cache. For gated models, accept the upstream terms and use the Hub CLI to sign in before starting.
+
+## Prepare inputs
+
+Data stays on your machine. Check each source's license before downloading. The preparation script pins the source revisions and writes under `data/`. Use `--data` with the modality directory to select a different location in `run.py`.
+
+### Vision
+
+- **Evaluate** with the [TinyLLaVA data layout](https://tinyllava-factory.readthedocs.io/en/latest/Prepare%20Datasets.html). Place GQA, MME, POPE, TextVQA, ScienceQA and MMMU under `data/vision/eval/{gqa,MME,pope,textvqa,scienceqa,MMMU}`. Include the official GQA, MME and MMMU scoring tools. [evaluate.sh](vision/evaluate.sh) lists the exact filenames. Scorers write inside the benchmark directories, so use a writable copy and run one evaluation at a time.
+- **Train** with `python prepare.py data vision`. This fetches the [pretraining](https://huggingface.co/datasets/liuhaotian/LLaVA-Pretrain) and [instruction](https://huggingface.co/datasets/liuhaotian/LLaVA-Instruct-150K) annotations. Extract the pretraining images under `data/vision/llava/llava_pretrain/images/`. Follow the [LLaVA image instructions](https://github.com/haotian-liu/LLaVA#visual-instruction-tuning) for `coco/`, `gqa/`, `ocr_vqa/`, `textvqa/` and `vg/` under `data/vision/`.
+- Choose `qwen`, `stablelm` or `phi` for both `prepare.py weights` and `--backbone`. Each download includes the tuned decoder, SigLIP and connector. Initial loading may also fetch base configs.
+
+### Protein
+
+Obtain access to [Llama 3.1 8B Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct). The loader also fetches [ESM-2 650M](https://huggingface.co/facebook/esm2_t33_650M_UR50D). The data command converts [Prot2Text-Data](https://huggingface.co/datasets/habdine/Prot2Text-Data) to train, validation and test CSVs. Scoring uses RoBERTa-large and BioBERT-large for BERTScore F1.
+
+```bash
+python prepare.py data protein
+python prepare.py weights protein
+python run.py protein eval encore
+```
+
+### Molecule
+
+Download `gin_contextpred.pth` from the [DrugChat encoder folder](https://drive.google.com/drive/folders/1DlLzYf7MHHdA09l5Cv3H5KUULmtazwo1?usp=sharing) to `data/molecule/`. The loader fetches [Vicuna 7B v1.5](https://huggingface.co/lmsys/vicuna-7b-v1.5). The data command builds the splits and evaluation sets from [DrugChat](https://huggingface.co/datasets/youweiliang/drugchat). PubChem is training-only. Building the full protocol reads over 180 million PubChem rows into memory.
+
+```bash
+python prepare.py data molecule
+python prepare.py weights molecule
+python run.py molecule eval encore
+```
+
+## Train and score
+
+Choose `encore`, `mlp` or `qformer`. The launcher uses two GPUs by default. Set `CUDA_VISIBLE_DEVICES` and `--gpus` consistently. Add `--dry-run` to inspect the commands. Use a fresh `--out` directory for each training run.
+
+```bash
+python run.py vision train qformer --backbone phi --out runs/phi-qformer
+python run.py vision eval qformer --backbone phi --checkpoint runs/phi-qformer/stage2
+python run.py protein train encore --gpus 2
+python run.py molecule train mlp --gpus 2
+```
+
+| Modality | Stages | Global batch | Epochs | Learning rate | Pass to `--checkpoint` |
+|---|---|---|---|---|---|
+| Vision | Alignment, instruction | 256, 128 | 1, 1 | 1e-3, 2e-5 | `stage2/` |
+| Protein | Contrastive, instruction | 256, 8 | 12, 24 | 2e-4, 2e-4 | The instruction run's `epoch_24/` directory |
+| Molecule | Instruction | 32 | 10 | 2e-5 | The run's `checkpoint_best.pth` |
+
+Q-Former uses two layers. ENCORE and Q-Former use 128, 64 and 8 queries for vision, protein and molecule. Evaluation defaults to the downloaded ENCORE checkpoint. Supply `--checkpoint` for any locally trained model. Each evaluation prints its output directory and the eight measured metrics. To recompute Norm-Avg, run `python score.py MODALITY OUTPUT_DIRECTORY`. The score is 100 times the mean of the eight metric-to-anchor ratios. POPE uses random-split F1.
+
+## Licenses
+
+Original ENCORE code and documentation use [MIT + NO CLAUDE](LICENSE), a source-available license with use restrictions. Upstream components retain their terms, including [TinyLLaVA](licenses/TinyLLaVA.txt), [Prot2Text](licenses/Prot2Text.txt), [DrugChat](licenses/DrugChat.md), [LAVIS](licenses/LICENSE_Lavis.md) and [MiniGPT-4](licenses/LICENSE_MiniGPT4.md). The [model card](https://huggingface.co/tianle233/ENCORE) lists separate checkpoint terms. StableLM is restricted to non-commercial research. Built with Llama.
