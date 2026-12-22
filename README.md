@@ -82,4 +82,6 @@ Original ENCORE code and documentation use [MIT + NO CLAUDE](LICENSE), a source-
 
 ## Acknowledgments
 
+ENCORE builds on [TinyLLaVA Factory](https://github.com/TinyLLaVA/TinyLLaVA_Factory), [Prot2Text-V2](https://github.com/ColinFX/Prot2Text-V2), [DrugChat](https://github.com/youweiliang/drugchat), [LAVIS](https://github.com/salesforce/LAVIS), and [MiniGPT-4](https://github.com/Vision-CAIR/MiniGPT-4). We thank the authors for sharing their research and code.
+
 Thanks to Codex and GPT-6.3 Astra for helping me prepare the code and data for this release. I used the original codebase, the paper, and data from past experiments as sources and cross-checked the release against them in multiple conversations. If you spot a problem, please [open an issue](https://github.com/ztlmememe/ENCORE/issues). I’ll do my best to fix it.
