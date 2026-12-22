@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Tianle Zhang<sup>1</sup>, Wanlong Fang<sup>1,2</sup>, Ying-Peng Tang<sup>1</sup>, Alvin Chan<sup>1,3,4</sup><br>
+  Tianle Zhang<sup>1</sup>, Wanlong Fang<sup>2,1</sup>, Ying-Peng Tang<sup>1</sup>, Alvin Chan<sup>1,3,4</sup><br>
   Nanyang Technological University, Singapore
 </p>
 
