@@ -79,3 +79,7 @@ Q-Former uses two layers. ENCORE and Q-Former use 128, 64 and 8 queries for visi
 ## Licenses
 
 Original ENCORE code and documentation use [MIT + NO CLAUDE](LICENSE), a source-available license with use restrictions. Upstream components retain their terms, including [TinyLLaVA](licenses/TinyLLaVA.txt), [Prot2Text](licenses/Prot2Text.txt), [DrugChat](licenses/DrugChat.md), [LAVIS](licenses/LICENSE_Lavis.md) and [MiniGPT-4](licenses/LICENSE_MiniGPT4.md). The [model card](https://huggingface.co/tianle233/ENCORE) lists separate checkpoint terms. StableLM is restricted to non-commercial research. Built with Llama.
+
+## Acknowledgments
+
+Thanks to Codex and GPT-6.3 Astra for helping me prepare the code and data for this release. I used the original codebase, the paper, and data from past experiments as sources and cross-checked the release against them in multiple conversations. If you spot a problem, please [open an issue](https://github.com/ztlmememe/ENCORE/issues). I’ll do my best to fix it.
