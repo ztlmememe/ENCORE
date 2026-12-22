@@ -5,16 +5,21 @@
 </p>
 
 <p align="center">
+  Tianle Zhang<sup>1</sup>, Wanlong Fang<sup>1,2</sup>, Ying-Peng Tang<sup>1</sup>, Alvin Chan<sup>1,3,4</sup><br>
+  Nanyang Technological University, Singapore
+</p>
+
+<p align="center">
   <a href="https://openreview.net/forum?id=GOGKVDxKQl"><img alt="ICLR 2027 paper on OpenReview" src="https://img.shields.io/badge/ICLR_2027-Paper-5146A5"></a>
   <a href="https://huggingface.co/tianle233/ENCORE"><img alt="Five ENCORE checkpoints on Hugging Face" src="https://img.shields.io/badge/Models-0F766E?logo=huggingface"></a>
   <a href="https://huggingface.co/datasets/tianle233/ENCORE"><img alt="Training data and splits on Hugging Face" src="https://img.shields.io/badge/Dataset-B45309?logo=huggingface"></a>
 </p>
 
 <p align="center">
-  <a href="figures/encore.png"><img src="figures/encore.png" width="100%" alt="ENCORE architecture. Instruction-conditioned queries compress image, molecule or protein features. One decoder layer uses cross-attention to retrieve details from the full feature memory."></a>
+  <a href="figures/encore.png"><img src="figures/encore.png" width="100%" alt="ENCORE architecture with the vision recovery path. The compressor produces a short sequence of tokens. One decoder layer attends to the full projected image features."></a>
 </p>
 
-**ENCORE** compresses image, protein or molecule features into a short sequence of input tokens. During prefill, a single decoder layer retrieves details from the full set of features.
+**ENCORE** compresses encoder features into a short sequence of input tokens. During prefill, one decoder layer attends to the full projected image features for vision (shown above). For proteins and molecules, it attends again to the compressed summary of 64 and 8 tokens, respectively.
 
 To reproduce Tables 1–3, [evaluate one of five checkpoints](#run-an-evaluation) or [train and score](#train-and-score) ENCORE, MLP and Q-Former on the [same data splits](#prepare-inputs).
 
