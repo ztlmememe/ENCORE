@@ -2,7 +2,7 @@
 
 **Compress at Input, Recover at Depth: Improving the Performance–Efficiency Trade-off for MLLMs** · ICLR 2027
 
-ENCORE compresses modality tokens before the language model and recovers information during prefill. This repository covers Tables 1–3. It includes training and evaluation for ENCORE, MLP and Q-Former, plus loaders for the [five ENCORE checkpoints](https://huggingface.co/tianle233/ENCORE).
+ENCORE compresses modality tokens before the language model and recovers information during prefill. This repository covers Tables 1–3. It includes training and evaluation for ENCORE, MLP and Q-Former, with [training data and splits](https://huggingface.co/datasets/tianle233/ENCORE) and [five ENCORE checkpoints](https://huggingface.co/tianle233/ENCORE).
 
 ## Run an evaluation
 
@@ -29,17 +29,17 @@ FlashAttention builds need a matching CUDA toolkit. The loaders use the local Hu
 
 ## Prepare inputs
 
-Data stays on your machine. Check each source's license before downloading. The preparation script pins the source revisions and writes under `data/`. Use `--data` with the modality directory to select a different location in `run.py`.
+[ENCORE data](https://huggingface.co/datasets/tianle233/ENCORE) and [ENCORE models](https://huggingface.co/tianle233/ENCORE) are separate Hub repositories. Check the data card for source terms. The commands below pin revisions, verify input files and write to `data/<modality>/`. Pass the same `--data PATH` to `prepare.py data` and `run.py` to change that directory.
 
 ### Vision
 
 - **Evaluate** with the [TinyLLaVA data layout](https://tinyllava-factory.readthedocs.io/en/latest/Prepare%20Datasets.html). Place GQA, MME, POPE, TextVQA, ScienceQA and MMMU under `data/vision/eval/{gqa,MME,pope,textvqa,scienceqa,MMMU}`. Include the official GQA, MME and MMMU scoring tools. [evaluate.sh](vision/evaluate.sh) lists the exact filenames. Scorers write inside the benchmark directories, so use a writable copy and run one evaluation at a time.
-- **Train** with `python prepare.py data vision`. This fetches the [pretraining](https://huggingface.co/datasets/liuhaotian/LLaVA-Pretrain) and [instruction](https://huggingface.co/datasets/liuhaotian/LLaVA-Instruct-150K) annotations. Extract the pretraining images under `data/vision/llava/llava_pretrain/images/`. Follow the [LLaVA image instructions](https://github.com/haotian-liu/LLaVA#visual-instruction-tuning) for `coco/`, `gqa/`, `ocr_vqa/`, `textvqa/` and `vg/` under `data/vision/`.
+- **Train** with `python prepare.py data vision --images`. This fetches the original [pretraining](https://huggingface.co/datasets/liuhaotian/LLaVA-Pretrain) and [instruction](https://huggingface.co/datasets/liuhaotian/LLaVA-Instruct-150K) annotations, verifies both hashes and extracts the referenced training images. The seven image archives total about 100 GB before extraction. Existing images are reused. Omit `--images` for annotations only. The public Parquet preview withholds some text, so train with the original JSON files prepared by this command.
 - Choose `qwen`, `stablelm` or `phi` for both `prepare.py weights` and `--backbone`. Each download includes the tuned decoder, SigLIP and connector. Initial loading may also fetch base configs.
 
 ### Protein
 
-Obtain access to [Llama 3.1 8B Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct). The loader also fetches [ESM-2 650M](https://huggingface.co/facebook/esm2_t33_650M_UR50D). The data command converts [Prot2Text-Data](https://huggingface.co/datasets/habdine/Prot2Text-Data) to train, validation and test CSVs. Scoring uses RoBERTa-large and BioBERT-large for BERTScore F1.
+Obtain access to [Llama 3.1 8B Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct). The loader also fetches [ESM-2 650M](https://huggingface.co/facebook/esm2_t33_650M_UR50D). The data command downloads the training, validation and test CSVs converted from [Prot2Text-Data](https://huggingface.co/datasets/habdine/Prot2Text-Data). Scoring uses RoBERTa-large and BioBERT-large for BERTScore F1.
 
 ```bash
 python prepare.py data protein
@@ -49,7 +49,7 @@ python run.py protein eval encore
 
 ### Molecule
 
-Download `gin_contextpred.pth` from the [DrugChat encoder folder](https://drive.google.com/drive/folders/1DlLzYf7MHHdA09l5Cv3H5KUULmtazwo1?usp=sharing) to `data/molecule/`. The loader fetches [Vicuna 7B v1.5](https://huggingface.co/lmsys/vicuna-7b-v1.5). The data command builds the splits and evaluation sets from [DrugChat](https://huggingface.co/datasets/youweiliang/drugchat). PubChem is training-only. Building the full protocol reads over 180 million PubChem rows into memory.
+Download `gin_contextpred.pth` from the [DrugChat encoder folder](https://drive.google.com/drive/folders/1DlLzYf7MHHdA09l5Cv3H5KUULmtazwo1?usp=sharing) to `data/molecule/`. The loader fetches [Vicuna 7B v1.5](https://huggingface.co/lmsys/vicuna-7b-v1.5). The data command downloads the prepared splits and evaluation subsets. It joins the DrugBank indices locally with four files from a [pinned DrugChat snapshot](https://huggingface.co/datasets/youweiliang/drugchat/tree/e8650b38cb7e908894b1e2a2c9cdbc636643607d). Review the [DrugBank terms](https://go.drugbank.com/legal/terms_of_use) first. PubChem is training-only. Training still needs sufficient RAM for the full QA pool.
 
 ```bash
 python prepare.py data molecule
