@@ -1,8 +1,22 @@
-# ENCORE
+<h1 align="center">ENCORE</h1>
 
-**Compress at Input, Recover at Depth: Improving the Performance–Efficiency Trade-off for MLLMs** · ICLR 2027
+<p align="center">
+  <strong>Compress at Input, Recover at Depth:<br>Improving the Performance–Efficiency Trade-off for MLLMs</strong>
+</p>
 
-ENCORE compresses modality tokens before the language model and recovers information during prefill. This repository covers Tables 1–3. It includes training and evaluation for ENCORE, MLP and Q-Former, with [training data and splits](https://huggingface.co/datasets/tianle233/ENCORE) and [five ENCORE checkpoints](https://huggingface.co/tianle233/ENCORE).
+<p align="center">
+  <a href="https://openreview.net/forum?id=GOGKVDxKQl"><img alt="ICLR 2027 paper on OpenReview" src="https://img.shields.io/badge/ICLR_2027-Paper-5146A5"></a>
+  <a href="https://huggingface.co/tianle233/ENCORE"><img alt="Five ENCORE checkpoints on Hugging Face" src="https://img.shields.io/badge/Models-0F766E?logo=huggingface"></a>
+  <a href="https://huggingface.co/datasets/tianle233/ENCORE"><img alt="Training data and splits on Hugging Face" src="https://img.shields.io/badge/Dataset-B45309?logo=huggingface"></a>
+</p>
+
+<p align="center">
+  <a href="figures/encore.png"><img src="figures/encore.png" width="100%" alt="ENCORE architecture. Instruction-conditioned queries compress image, molecule or protein features. One decoder layer uses cross-attention to retrieve details from the full feature memory."></a>
+</p>
+
+**ENCORE** compresses image, protein or molecule features into a short sequence of input tokens. During prefill, a single decoder layer retrieves details from the full set of features.
+
+To reproduce Tables 1–3, [evaluate one of five checkpoints](#run-an-evaluation) or [train and score](#train-and-score) ENCORE, MLP and Q-Former on the [same data splits](#prepare-inputs).
 
 ## Run an evaluation
 
