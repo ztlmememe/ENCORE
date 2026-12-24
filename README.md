@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="figures/encore.png"><img src="figures/encore.png" width="100%" alt="ENCORE architecture with the vision recovery path. The compressor produces a short sequence of tokens. One decoder layer attends to the full projected image features."></a>
+  <a href="figures/encore.pdf"><img src="figures/encore.svg" width="100%" alt="ENCORE architecture with the vision recovery path. The compressor produces a short sequence of tokens. One decoder layer attends to the full projected image features."></a>
 </p>
 
 **ENCORE** compresses encoder features into a short sequence of input tokens. During prefill, one decoder layer attends to the full projected image features for vision (shown above). For proteins and molecules, it attends again to the compressed summary of 64 and 8 tokens, respectively.
